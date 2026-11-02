@@ -14,13 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - id: virtmcu
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@6935029fc76f1554c8c111fc5d3b813e4a6afe7b
+        uses: RefractSystems/virtmcu/actions/virtmcu-ci@f1a7c1c3735c0ed1cd3c37bed0b19c43893135cf
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@6935029fc76f1554c8c111fc5d3b813e4a6afe7b
+        uses: RefractSystems/virtmcu/actions/virtmcu-ci@f1a7c1c3735c0ed1cd3c37bed0b19c43893135cf
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
