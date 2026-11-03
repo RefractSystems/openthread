@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@ba0173e812cc4e78ce451cbe81f411d6d042819a
+        uses: RefractSystems/virtmcu-ci@7719eb118b179671a142ef7e40c990af43eb1310 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@ba0173e812cc4e78ce451cbe81f411d6d042819a
+        uses: RefractSystems/virtmcu-ci@7719eb118b179671a142ef7e40c990af43eb1310 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
