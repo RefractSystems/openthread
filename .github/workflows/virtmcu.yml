@@ -12,21 +12,55 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Checkout fork
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          submodules: recursive
+      - name: Setup ARM GNU Toolchain
+        run: |
+          mkdir -p /opt/arm-toolchain
+          curl -sSL "https://developer.arm.com/-/media/Files/downloads/gnu/13.2.rel1/binrel/arm-gnu-toolchain-13.2.rel1-x86_64-arm-none-eabi.tar.xz" | tar -xJ -C /opt/arm-toolchain --strip-components=1
+          echo "/opt/arm-toolchain/bin" >> $GITHUB_PATH
+      - name: Checkout ot-nrf528xx
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: openthread/ot-nrf528xx
+          ref: 987b73109e1381fb9189a4333ca9c03421a57aa9
+          path: ot-nrf528xx
+      - name: Build ot-cli-ftd
+        run: |
+          rm -rf ot-nrf528xx/openthread
+          mkdir -p ot-nrf528xx/openthread
+          rsync -a --exclude='ot-nrf528xx' "$GITHUB_WORKSPACE/" ot-nrf528xx/openthread/
+          cd ot-nrf528xx
+          ./script/build nrf52840 UART_trans -DOT_DIAGNOSTIC=ON
+          cd "$GITHUB_WORKSPACE"
+          cat <<EOF > build-provenance.json
+          {
+            "fork_sha": "${{ github.sha }}",
+            "ot_nrf528xx_sha": "987b73109e1381fb9189a4333ca9c03421a57aa9",
+            "toolchain_version": "13.2.rel1"
+          }
+          EOF
+      - name: Upload build provenance
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: build-provenance
+          path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@f1a7c1c3735c0ed1cd3c37bed0b19c43893135cf
+        uses: RefractSystems/virtmcu/actions/virtmcu-ci@ba0173e812cc4e78ce451cbe81f411d6d042819a
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu/actions/virtmcu-ci@f1a7c1c3735c0ed1cd3c37bed0b19c43893135cf
+        uses: RefractSystems/virtmcu/actions/virtmcu-ci@ba0173e812cc4e78ce451cbe81f411d6d042819a
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
           world: nrf52840_ot
           firmware: |
-            0: tests/fixtures/guest_apps/ot-nrf528xx/build/bin/ot-cli-ftd
-            1: tests/fixtures/guest_apps/ot-nrf528xx/build/bin/ot-cli-ftd
+            0: ot-nrf528xx/build/bin/ot-cli-ftd
+            1: ot-nrf528xx/build/bin/ot-cli-ftd
           timeout-vtime-ms: 20000
           pass-regex: '> '
