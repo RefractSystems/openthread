@@ -58,7 +58,7 @@ jobs:
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
-          world: nrf52840_ot
+          world: account:nrf52840_ot
           firmware: |
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
