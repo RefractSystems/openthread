@@ -33,7 +33,7 @@ jobs:
           mkdir -p ot-nrf528xx/openthread
           rsync -a --exclude='ot-nrf528xx' "$GITHUB_WORKSPACE/" ot-nrf528xx/openthread/
           cd ot-nrf528xx
-          ./script/build nrf52840 UART_trans -DOT_DIAGNOSTIC=ON
+          ./script/build nrf52840 UART_trans -DOT_COMMISSIONER=ON -DOT_DIAGNOSTIC=ON -DOT_JOINER=ON
           cd "$GITHUB_WORKSPACE"
           cat <<EOF > build-provenance.json
           {
@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu-ci@7719eb118b179671a142ef7e40c990af43eb1310 # v1
+        uses: RefractSystems/virtmcu-ci@0a9b8869919c1ab042e10f0646bcdd26a652a7b6 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@7719eb118b179671a142ef7e40c990af43eb1310 # v1
+        uses: RefractSystems/virtmcu-ci@0a9b8869919c1ab042e10f0646bcdd26a652a7b6 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
