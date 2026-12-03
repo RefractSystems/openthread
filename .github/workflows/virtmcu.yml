@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu-ci@0a9b8869919c1ab042e10f0646bcdd26a652a7b6 # v1
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@0a9b8869919c1ab042e10f0646bcdd26a652a7b6 # v1
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -64,3 +64,92 @@ jobs:
             1: ot-nrf528xx/build/bin/ot-cli-ftd
           timeout-vtime-ms: 20000
           pass-regex: '> '
+          pass-regex-node: '0'
+      - name: Run attach + ping6 (run 1)
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        with:
+          api: ${{ vars.VIRTMCU_API }}
+          access-token: ${{ steps.virtmcu.outputs.access-token }}
+          scenario: virtmcu-scenario.usda
+          firmware: |
+            0: ot-nrf528xx/build/bin/ot-cli-ftd
+            1: ot-nrf528xx/build/bin/ot-cli-ftd
+          out-dir: out/attach-run1
+      - name: Run attach + ping6 (run 2)
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        with:
+          api: ${{ vars.VIRTMCU_API }}
+          access-token: ${{ steps.virtmcu.outputs.access-token }}
+          scenario: virtmcu-scenario.usda
+          firmware: |
+            0: ot-nrf528xx/build/bin/ot-cli-ftd
+            1: ot-nrf528xx/build/bin/ot-cli-ftd
+          out-dir: out/attach-run2
+      - name: Verify attach x2 determinism and parse IEEE 802.15.4 sim.pcap
+        run: |
+          cmp out/attach-run1/sim.pcap out/attach-run2/sim.pcap
+          python3 -c '
+          import struct, sys
+          data = open("out/attach-run1/sim.pcap", "rb").read()
+          assert len(data) >= 24, "pcap too short"
+          magic, = struct.unpack("<I", data[:4])
+          assert magic in (0xA1B2C3D4, 0xD4C3B2A1), f"bad pcap magic: {magic:#x}"
+          endian = "<" if magic == 0xA1B2C3D4 else ">"
+          off, frames = 24, 0
+          while off + 16 <= len(data):
+              _, _, incl_len, _ = struct.unpack(endian + "IIII", data[off:off+16])
+              off += 16 + incl_len
+              frames += 1
+          assert frames > 0, "expected >= 1 IEEE 802.15.4 frame in sim.pcap"
+          print(f"attach sim.pcap: {frames} IEEE 802.15.4 frames verified")
+          '
+      - name: Run 3-node multi-hop (run 1)
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        with:
+          api: ${{ vars.VIRTMCU_API }}
+          access-token: ${{ steps.virtmcu.outputs.access-token }}
+          scenario: virtmcu-scenario-multihop.usda
+          firmware: |
+            0: ot-nrf528xx/build/bin/ot-cli-ftd
+            1: ot-nrf528xx/build/bin/ot-cli-ftd
+            2: ot-nrf528xx/build/bin/ot-cli-ftd
+          out-dir: out/multihop-run1
+      - name: Run 3-node multi-hop (run 2)
+        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        with:
+          api: ${{ vars.VIRTMCU_API }}
+          access-token: ${{ steps.virtmcu.outputs.access-token }}
+          scenario: virtmcu-scenario-multihop.usda
+          firmware: |
+            0: ot-nrf528xx/build/bin/ot-cli-ftd
+            1: ot-nrf528xx/build/bin/ot-cli-ftd
+            2: ot-nrf528xx/build/bin/ot-cli-ftd
+          out-dir: out/multihop-run2
+      - name: Verify multi-hop x2 determinism and parse IEEE 802.15.4 sim.pcap
+        run: |
+          cmp out/multihop-run1/sim.pcap out/multihop-run2/sim.pcap
+          python3 -c '
+          import struct
+          data = open("out/multihop-run1/sim.pcap", "rb").read()
+          assert len(data) >= 24, "pcap too short"
+          magic, = struct.unpack("<I", data[:4])
+          assert magic in (0xA1B2C3D4, 0xD4C3B2A1), f"bad pcap magic: {magic:#x}"
+          endian = "<" if magic == 0xA1B2C3D4 else ">"
+          off, frames = 24, 0
+          while off + 16 <= len(data):
+              _, _, incl_len, _ = struct.unpack(endian + "IIII", data[off:off+16])
+              off += 16 + incl_len
+              frames += 1
+          assert frames > 0, "expected >= 1 IEEE 802.15.4 frame in multihop sim.pcap"
+          print(f"multihop sim.pcap: {frames} IEEE 802.15.4 frames verified")
+          '
+      - name: Upload simulation artifacts
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: virtmcu-openthread-artifacts
+          path: |
+            out/**/sim.pcap
+            out/**/console.jsonl
+            out/**/ieee802154_keys.uat
+            out/**/junit.xml

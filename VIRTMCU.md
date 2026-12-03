@@ -38,10 +38,9 @@ Sleepy End Device (SED) behavior validation. A child node configures its receive
 ## How to Add a Scenario
 
 To add a new scenario:
-1. Define a `virtmcu-scenario.toml` manifest specifying:
-   - `[scenario]`: World topology, virtual time limit (`timeout_vtime_ms`), and optional pass/fail regexes.
-   - `[nodes]`: Map of node indices to firmware ELF paths.
-   - `[[steps]]`: Timestamped CLI commands (`line` or `data`) delivered to individual nodes at exact virtual times (`delivery_vtime_ms`).
+1. Define a `virtmcu-scenario.usda` OpenUSD manifest with:
+   - `def Scope "scenario"`: World topology (`world`), virtual time limit (`timeout_vtime_ms`), and optional `pass_regex`, `fail_regex`, `quantum_ns`, and `grant_policy`.
+   - `def Scope "steps"`: Child prims with `node`, `target`, `delivery_vtime_ms`, and `line` or `data` CLI commands delivered at exact virtual times.
 2. Run the scenario in CI via `actions/virtmcu-ci`:
    ```yaml
    - name: Run Scenario
@@ -49,5 +48,8 @@ To add a new scenario:
      with:
        api: ${{ vars.VIRTMCU_API }}
        access-token: ${{ steps.virtmcu.outputs.access-token }}
-       scenario-file: virtmcu-scenario.toml
+       scenario: virtmcu-scenario.usda
+       firmware: |
+         0: ot-nrf528xx/build/bin/ot-cli-ftd
+         1: ot-nrf528xx/build/bin/ot-cli-ftd
    ```
