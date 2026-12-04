@@ -7,7 +7,7 @@
 def Scope "scenario"
 {
     custom string name = "openthread_nrf52840_multihop"
-    custom string world = "nrf52840_3node_line"
+    custom string world = "worlds/nrf52840_3node_line.usda"
     custom int64 timeout_vtime_ms = 30000
     custom string grant_policy = "wide"
     custom int64 quantum_ns = 1000000
