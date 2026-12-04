@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -63,7 +63,7 @@ jobs:
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
       - name: Run attach + ping6 (run 1)
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -72,8 +72,9 @@ jobs:
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
           out-dir: out/attach-run1
+          artifact-name: openthread_nrf52840_attach_run1
       - name: Run attach + ping6 (run 2)
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -82,6 +83,7 @@ jobs:
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
           out-dir: out/attach-run2
+          artifact-name: openthread_nrf52840_attach_run2
       - name: Verify attach x2 determinism and parse IEEE 802.15.4 sim.pcap
         run: |
           cmp out/attach-run1/sim.pcap out/attach-run2/sim.pcap
@@ -101,7 +103,7 @@ jobs:
           print(f"attach sim.pcap: {frames} IEEE 802.15.4 frames verified")
           '
       - name: Run 3-node multi-hop (run 1)
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -111,8 +113,9 @@ jobs:
             1: ot-nrf528xx/build/bin/ot-cli-ftd
             2: ot-nrf528xx/build/bin/ot-cli-ftd
           out-dir: out/multihop-run1
+          artifact-name: openthread_nrf52840_multihop_run1
       - name: Run 3-node multi-hop (run 2)
-        uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
+        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -122,6 +125,7 @@ jobs:
             1: ot-nrf528xx/build/bin/ot-cli-ftd
             2: ot-nrf528xx/build/bin/ot-cli-ftd
           out-dir: out/multihop-run2
+          artifact-name: openthread_nrf52840_multihop_run2
       - name: Verify multi-hop x2 determinism and parse IEEE 802.15.4 sim.pcap
         run: |
           cmp out/multihop-run1/sim.pcap out/multihop-run2/sim.pcap
