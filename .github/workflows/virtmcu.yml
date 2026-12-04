@@ -58,13 +58,10 @@ jobs:
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
-          world: account:nrf52840_ot
+          scenario: virtmcu-scenario-boot.usda
           firmware: |
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
-          timeout-vtime-ms: 20000
-          pass-regex: '> '
-          pass-regex-node: '0'
       - name: Run attach + ping6 (run 1)
         uses: RefractSystems/virtmcu-ci@a5315986395b8f37a3593fc00b58beae980fae86 # v1
         with:
