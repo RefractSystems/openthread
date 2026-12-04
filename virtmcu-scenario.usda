@@ -10,7 +10,7 @@ def Scope "scenario"
     custom string world = "worlds/nrf52840_ot.usda"
     custom int64 timeout_vtime_ms = 20000
     custom string grant_policy = "wide"
-    custom int64 quantum_ns = 80000
+    custom int64 quantum_ns = 1000000
 
     def Scope "assertions"
     {
