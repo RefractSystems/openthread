@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+        uses: RefractSystems/virtmcu-ci@06bea4d9e24ca2f4b2469c8509960605cef77e39 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+        uses: RefractSystems/virtmcu-ci@06bea4d9e24ca2f4b2469c8509960605cef77e39 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -62,8 +62,8 @@ jobs:
           firmware: |
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
-      - name: Run attach + ping6 (run 1)
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+      - name: Run attach + ping6 (x2 determinism + IEEE 802.15.4)
+        uses: RefractSystems/virtmcu-ci@06bea4d9e24ca2f4b2469c8509960605cef77e39 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -71,54 +71,13 @@ jobs:
           firmware: |
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
-          out-dir: out/attach-run1
-          artifact-name: openthread_nrf52840_attach_run1
-      - name: Run attach + ping6 (run 2)
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-          out-dir: out/attach-run2
-          artifact-name: openthread_nrf52840_attach_run2
-      - name: Verify attach x2 determinism and parse IEEE 802.15.4 sim.pcap
-        run: |
-          python3 -c '
-          import json, pathlib, struct
-          def find_pcap(run_dir):
-              d = pathlib.Path(run_dir)
-              rj = d / "run.json"
-              if rj.is_file():
-                  meta = json.loads(rj.read_text())
-                  names = (meta.get("result") or meta).get("artifact_names") or {}
-                  if "sim.pcap" in names:
-                      p = d / "artifacts" / pathlib.Path(names["sim.pcap"]).name
-                      if p.is_file():
-                          return p
-              for cand in (d / "artifacts" / "sim.pcap", d / "sim.pcap"):
-                  if cand.is_file():
-                      return cand
-              raise FileNotFoundError(f"sim.pcap not found under {run_dir}")
-          p1, p2 = find_pcap("out/attach-run1"), find_pcap("out/attach-run2")
-          d1, d2 = p1.read_bytes(), p2.read_bytes()
-          assert d1 == d2, f"determinism mismatch: {p1} != {p2}"
-          assert len(d1) >= 24, "pcap too short"
-          magic, = struct.unpack("<I", d1[:4])
-          assert magic in (0xA1B2C3D4, 0xD4C3B2A1), f"bad pcap magic: {magic:#x}"
-          endian = "<" if magic == 0xA1B2C3D4 else ">"
-          off, frames = 24, 0
-          while off + 16 <= len(d1):
-              _, _, incl_len, _ = struct.unpack(endian + "IIII", d1[off:off+16])
-              off += 16 + incl_len
-              frames += 1
-          assert frames > 0, "expected >= 1 IEEE 802.15.4 frame in sim.pcap"
-          print(f"attach sim.pcap: {frames} IEEE 802.15.4 frames verified ({p1})")
-          '
-      - name: Run 3-node multi-hop (run 1)
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+          runs: "2"
+          verify-determinism: "true"
+          assert-pcap-frames: "1"
+          out-dir: out/attach
+          artifact-name: openthread_nrf52840_attach
+      - name: Run 3-node multi-hop (x2 determinism + IEEE 802.15.4)
+        uses: RefractSystems/virtmcu-ci@06bea4d9e24ca2f4b2469c8509960605cef77e39 # v1
         env:
           VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
@@ -129,55 +88,11 @@ jobs:
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
             2: ot-nrf528xx/build/bin/ot-cli-ftd
-          out-dir: out/multihop-run1
-          artifact-name: openthread_nrf52840_multihop_run1
-      - name: Run 3-node multi-hop (run 2)
-        uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
-        env:
-          VIRTMCU_POLL_TIMEOUT_MS: "600000"
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario-multihop.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-            2: ot-nrf528xx/build/bin/ot-cli-ftd
-          out-dir: out/multihop-run2
-          artifact-name: openthread_nrf52840_multihop_run2
-      - name: Verify multi-hop x2 determinism and parse IEEE 802.15.4 sim.pcap
-        run: |
-          python3 -c '
-          import json, pathlib, struct
-          def find_pcap(run_dir):
-              d = pathlib.Path(run_dir)
-              rj = d / "run.json"
-              if rj.is_file():
-                  meta = json.loads(rj.read_text())
-                  names = (meta.get("result") or meta).get("artifact_names") or {}
-                  if "sim.pcap" in names:
-                      p = d / "artifacts" / pathlib.Path(names["sim.pcap"]).name
-                      if p.is_file():
-                          return p
-              for cand in (d / "artifacts" / "sim.pcap", d / "sim.pcap"):
-                  if cand.is_file():
-                      return cand
-              raise FileNotFoundError(f"sim.pcap not found under {run_dir}")
-          p1, p2 = find_pcap("out/multihop-run1"), find_pcap("out/multihop-run2")
-          d1, d2 = p1.read_bytes(), p2.read_bytes()
-          assert d1 == d2, f"determinism mismatch: {p1} != {p2}"
-          assert len(d1) >= 24, "pcap too short"
-          magic, = struct.unpack("<I", d1[:4])
-          assert magic in (0xA1B2C3D4, 0xD4C3B2A1), f"bad pcap magic: {magic:#x}"
-          endian = "<" if magic == 0xA1B2C3D4 else ">"
-          off, frames = 24, 0
-          while off + 16 <= len(d1):
-              _, _, incl_len, _ = struct.unpack(endian + "IIII", d1[off:off+16])
-              off += 16 + incl_len
-              frames += 1
-          assert frames > 0, "expected >= 1 IEEE 802.15.4 frame in sim.pcap"
-          print(f"multihop sim.pcap: {frames} IEEE 802.15.4 frames verified ({p1})")
-          '
+          runs: "2"
+          verify-determinism: "true"
+          assert-pcap-frames: "1"
+          out-dir: out/multihop
+          artifact-name: openthread_nrf52840_multihop
       - name: Upload simulation artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
