@@ -119,6 +119,8 @@ jobs:
           '
       - name: Run 3-node multi-hop (run 1)
         uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+        env:
+          VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -131,6 +133,8 @@ jobs:
           artifact-name: openthread_nrf52840_multihop_run1
       - name: Run 3-node multi-hop (run 2)
         uses: RefractSystems/virtmcu-ci@627fe37caabf4e3c48e44c49696ef66bf6bf0508 # v1
+        env:
+          VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}

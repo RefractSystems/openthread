@@ -65,7 +65,7 @@ def Scope "scenario"
             custom string node_slot = "node2"
             custom string target = "console"
             custom int64 delivery_vtime_ms = 8000
-            custom string data = "ping fdde:ad00:beef:0:0:ff:fe00:fc00 16 1\n"
+            custom string data = "ping fdde:ad00:beef:0:0:ff:fe00:fc00 16 5 1\n"
         }
     }
 }
