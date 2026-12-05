@@ -37,7 +37,7 @@ def Scope "scenario"
             custom string node_slot = "node0"
             custom string target = "console"
             custom int64 delivery_vtime_ms = 250
-            custom string data = "extaddr 1122334455667788\nnetworkidtimeout 1\nrouterselectionjitter 1\ndataset init new\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset panid 0x1234\ndataset channel 11\ndataset channelmask 0x00000800\ndataset commit active\nifconfig up\nthread start\n"
+            custom string data = "extaddr 1122334455667788\nnetworkidtimeout 1\nrouterselectionjitter 1\ndataset init new\ndataset channel 15\ndataset channelmask 0x00008000\ndataset panid 0x1234\ndataset extpanid 0011223344556677\ndataset networkname virtmcu\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset pskc 00112233445566778899aabbccddeeff\ndataset meshlocalprefix fdde:ad00:beef:0::\ndataset activetimestamp 1\ndataset commit active\nifconfig up\nthread start\n"
         }
         def Scope "step_001"
         {
@@ -51,21 +51,21 @@ def Scope "scenario"
             custom string node_slot = "node1"
             custom string target = "console"
             custom int64 delivery_vtime_ms = 1200
-            custom string data = "extaddr 2233445566778899\nnetworkidtimeout 5\nrouterselectionjitter 1\nrouterupgradethreshold 32\ndataset init new\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset panid 0x1234\ndataset channel 11\ndataset channelmask 0x00000800\ndataset commit active\nifconfig up\nthread start\n"
+            custom string data = "extaddr 2233445566778899\nnetworkidtimeout 5\nrouterselectionjitter 1\nrouterupgradethreshold 32\ndataset init new\ndataset channel 15\ndataset channelmask 0x00008000\ndataset panid 0x1234\ndataset extpanid 0011223344556677\ndataset networkname virtmcu\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset pskc 00112233445566778899aabbccddeeff\ndataset meshlocalprefix fdde:ad00:beef:0::\ndataset activetimestamp 1\ndataset commit active\nifconfig up\nthread start\n"
         }
         def Scope "step_003"
         {
             custom string node_slot = "node2"
             custom string target = "console"
             custom int64 delivery_vtime_ms = 3000
-            custom string data = "extaddr 33445566778899aa\nnetworkidtimeout 5\nrouterselectionjitter 1\nroutereligible disable\ndataset init new\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset panid 0x1234\ndataset channel 11\ndataset channelmask 0x00000800\ndataset commit active\nifconfig up\nthread start\n"
+            custom string data = "extaddr 33445566778899aa\nnetworkidtimeout 5\nrouterselectionjitter 1\nroutereligible disable\ndataset init new\ndataset channel 15\ndataset channelmask 0x00008000\ndataset panid 0x1234\ndataset extpanid 0011223344556677\ndataset networkname virtmcu\ndataset networkkey 00112233445566778899aabbccddeeff\ndataset pskc 00112233445566778899aabbccddeeff\ndataset meshlocalprefix fdde:ad00:beef:0::\ndataset activetimestamp 1\ndataset commit active\nifconfig up\nthread start\n"
         }
         def Scope "step_004"
         {
             custom string node_slot = "node2"
             custom string target = "console"
             custom int64 delivery_vtime_ms = 8000
-            custom string data = "ping fe80:0:0:0:1322:3344:5566:7788 16 1\n"
+            custom string data = "ping fdde:ad00:beef:0:0:ff:fe00:fc00 16 1\n"
         }
     }
 }
