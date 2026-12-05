@@ -9,7 +9,7 @@ def Scope "scenario"
     custom string name = "openthread_nrf52840_multihop"
     custom string world = "worlds/nrf52840_3node_line.usda"
     custom int64 timeout_vtime_ms = 30000
-    custom string grant_policy = "wide"
+    custom string grant_policy = "verdict_aligned"
     custom int64 quantum_ns = 1000000
 
     def Scope "assertions"
