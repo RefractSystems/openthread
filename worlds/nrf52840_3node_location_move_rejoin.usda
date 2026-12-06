@@ -1,0 +1,42 @@
+#usda 1.0
+(
+    subLayers = [
+        @./nrf52840_3node_line.usda@
+    ]
+)
+
+over "world"
+{
+    over "nodes"
+    {
+        over "node0"
+        {
+            double3 xformOp:translate = (0.0, 0.0, 0.0)
+        }
+
+        over "node1"
+        {
+            double3 xformOp:translate = (1.0, 0.0, 0.0)
+        }
+
+        over "node2"
+        {
+            double3 xformOp:translate.timeSamples = {
+                0: (2.0, 0.0, 0.0),
+                10: (100000.0, 0.0, 0.0),
+                25: (2.0, 0.0, 0.0),
+            }
+        }
+    }
+
+    over "topology"
+    {
+        over "links"
+        {
+            over "sim_rf_line"
+            {
+                double frequency_hz = 2405000000.0
+            }
+        }
+    }
+}
