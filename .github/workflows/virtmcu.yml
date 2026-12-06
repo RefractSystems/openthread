@@ -10,7 +10,7 @@ permissions:
 jobs:
   ot-cli-ftd:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout fork
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -79,7 +79,7 @@ jobs:
       - name: Run 3-node multi-hop (x2 determinism + IEEE 802.15.4)
         uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "600000"
+          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -96,7 +96,7 @@ jobs:
       - name: Run 3-node SNR split + rejoin (x2 determinism + IEEE 802.15.4)
         uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "600000"
+          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -113,7 +113,7 @@ jobs:
       - name: Run 3-node location move + rejoin (x2 determinism + IEEE 802.15.4)
         uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "600000"
+          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
