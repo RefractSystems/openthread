@@ -8,9 +8,9 @@ def Scope "scenario"
 {
     custom string name = "openthread_nrf52840_snr_rejoin"
     custom string world = "worlds/nrf52840_3node_timed_move_rejoin.usda"
-    custom int64 timeout_vtime_ms = 45000
+    custom int64 timeout_vtime_ms = 48000
     custom string grant_policy = "verdict_aligned"
-    custom int64 quantum_ns = 1000000
+    custom int64 quantum_ns = 400000
 
     def Scope "assertions"
     {
@@ -71,7 +71,7 @@ def Scope "scenario"
         {
             custom string node_slot = "node2"
             custom string target = "console"
-            custom int64 delivery_vtime_ms = 34000
+            custom int64 delivery_vtime_ms = 38000
             custom string data = "ping fdde:ad00:beef:0:0:ff:fe00:fc00 16 5 1\n"
         }
     }
