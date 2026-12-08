@@ -8,9 +8,9 @@ permissions:
   contents: read
   id-token: write
 jobs:
-  ot-cli-ftd:
+  build-ot-cli-ftd:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 15
     steps:
       - name: Checkout fork
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -47,91 +47,95 @@ jobs:
         with:
           name: build-provenance
           path: build-provenance.json
+      - name: Upload ot-cli-ftd
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: ot-cli-ftd-elf
+          path: ot-nrf528xx/build/bin/ot-cli-ftd
+  ot-cli-ftd:
+    needs: build-ot-cli-ftd
+    name: "ot-cli-ftd (${{ matrix.name }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # Serialized while api.virtmcu.com runs max_sessions=1 per container without client retry.
+      max-parallel: 1
+      matrix:
+        include:
+          - name: boot
+            scenario: virtmcu-scenario-boot.usda
+            firmware: '{"0":"ot-nrf528xx/build/bin/ot-cli-ftd","1":"ot-nrf528xx/build/bin/ot-cli-ftd"}'
+            runs: "1"
+            verify_determinism: ""
+            assert_pcap_frames: ""
+            out_dir: out/boot
+            artifact_name: openthread_nrf52840_boot
+          - name: attach-ping6
+            scenario: virtmcu-scenario.usda
+            firmware: '{"0":"ot-nrf528xx/build/bin/ot-cli-ftd","1":"ot-nrf528xx/build/bin/ot-cli-ftd"}'
+            runs: "2"
+            verify_determinism: "true"
+            assert_pcap_frames: "1"
+            out_dir: out/attach
+            artifact_name: openthread_nrf52840_attach
+          - name: 3node-multihop
+            scenario: virtmcu-scenario-multihop.usda
+            firmware: '{"0":"ot-nrf528xx/build/bin/ot-cli-ftd","1":"ot-nrf528xx/build/bin/ot-cli-ftd","2":"ot-nrf528xx/build/bin/ot-cli-ftd"}'
+            runs: "2"
+            verify_determinism: "true"
+            assert_pcap_frames: "1"
+            out_dir: out/multihop
+            artifact_name: openthread_nrf52840_multihop
+          - name: 3node-snr-split-rejoin
+            scenario: virtmcu-scenario-snr-rejoin.usda
+            firmware: '{"0":"ot-nrf528xx/build/bin/ot-cli-ftd","1":"ot-nrf528xx/build/bin/ot-cli-ftd","2":"ot-nrf528xx/build/bin/ot-cli-ftd"}'
+            runs: "2"
+            verify_determinism: "true"
+            assert_pcap_frames: "1"
+            out_dir: out/snr-rejoin
+            artifact_name: openthread_nrf52840_snr_rejoin
+          - name: 3node-location-move-rejoin
+            scenario: virtmcu-scenario-location-rejoin.usda
+            firmware: '{"0":"ot-nrf528xx/build/bin/ot-cli-ftd","1":"ot-nrf528xx/build/bin/ot-cli-ftd","2":"ot-nrf528xx/build/bin/ot-cli-ftd"}'
+            runs: "2"
+            verify_determinism: "true"
+            assert_pcap_frames: "1"
+            out_dir: out/location-rejoin
+            artifact_name: openthread_nrf52840_location_rejoin
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Download ot-cli-ftd
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ot-cli-ftd-elf
+          path: ot-nrf528xx/build/bin
       - id: virtmcu
         uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
-      - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario-boot.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-      - name: Run attach + ping6 (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-          runs: "2"
-          verify-determinism: "true"
-          assert-pcap-frames: "1"
-          out-dir: out/attach
-          artifact-name: openthread_nrf52840_attach
-      - name: Run 3-node multi-hop (x2 determinism + IEEE 802.15.4)
+      - name: "Run ${{ matrix.name }}"
         uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
         env:
           VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario-multihop.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-            2: ot-nrf528xx/build/bin/ot-cli-ftd
-          runs: "2"
-          verify-determinism: "true"
-          assert-pcap-frames: "1"
-          out-dir: out/multihop
-          artifact-name: openthread_nrf52840_multihop
-      - name: Run 3-node SNR split + rejoin (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
-        env:
-          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario-snr-rejoin.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-            2: ot-nrf528xx/build/bin/ot-cli-ftd
-          runs: "2"
-          verify-determinism: "true"
-          assert-pcap-frames: "1"
-          out-dir: out/snr-rejoin
-          artifact-name: openthread_nrf52840_snr_rejoin
-      - name: Run 3-node location move + rejoin (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
-        env:
-          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
-        with:
-          api: ${{ vars.VIRTMCU_API }}
-          access-token: ${{ steps.virtmcu.outputs.access-token }}
-          scenario: virtmcu-scenario-location-rejoin.usda
-          firmware: |
-            0: ot-nrf528xx/build/bin/ot-cli-ftd
-            1: ot-nrf528xx/build/bin/ot-cli-ftd
-            2: ot-nrf528xx/build/bin/ot-cli-ftd
-          runs: "2"
-          verify-determinism: "true"
-          assert-pcap-frames: "1"
-          out-dir: out/location-rejoin
-          artifact-name: openthread_nrf52840_location_rejoin
+          scenario: ${{ matrix.scenario }}
+          firmware: ${{ matrix.firmware }}
+          runs: ${{ matrix.runs }}
+          verify-determinism: ${{ matrix.verify_determinism }}
+          assert-pcap-frames: ${{ matrix.assert_pcap_frames }}
+          out-dir: ${{ matrix.out_dir }}
+          artifact-name: ${{ matrix.artifact_name }}
       - name: Upload simulation artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: virtmcu-openthread-artifacts
+          name: "virtmcu-openthread-artifacts-${{ matrix.name }}"
           path: |
             out/**/sim.pcap
             out/**/console.jsonl

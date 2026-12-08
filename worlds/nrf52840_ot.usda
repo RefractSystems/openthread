@@ -7,6 +7,7 @@ def "world"
         def "node0"
         {
             int node_id = 0
+            int icount_shift = 6
             string virtmcu:firmware_slot = "node0"
             string virtmcu:console = "uarte0"
             string type = "arm-generic-fdt"
@@ -202,6 +203,7 @@ def "world"
         def "node1"
         {
             int node_id = 1
+            int icount_shift = 6
             string virtmcu:firmware_slot = "node1"
             string virtmcu:console = "uarte0"
             string type = "arm-generic-fdt"
