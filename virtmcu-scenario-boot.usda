@@ -26,7 +26,7 @@ def Scope "scenario"
             custom string kind = "fail"
             custom string node_slot = "*"
             custom string target = "uarte0"
-            custom string regex = "> |HardFault|UsageFault|BusFault|MemManage|ASSERT"
+            custom string regex = "HardFault|UsageFault|BusFault|MemManage|ASSERT"
         }
     }
 }
