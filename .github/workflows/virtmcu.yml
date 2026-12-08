@@ -10,7 +10,7 @@ permissions:
 jobs:
   ot-cli-ftd:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - name: Checkout fork
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -48,13 +48,13 @@ jobs:
           name: build-provenance
           path: build-provenance.json
       - id: virtmcu
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         with:
           registration-id: ${{ vars.VIRTMCU_REGISTRATION_ID }}
           token-endpoint: ${{ vars.VIRTMCU_TOKEN_ENDPOINT }}
           resource: ${{ vars.VIRTMCU_RESOURCE }}
       - name: Run ot-cli-ftd
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -63,7 +63,7 @@ jobs:
             0: ot-nrf528xx/build/bin/ot-cli-ftd
             1: ot-nrf528xx/build/bin/ot-cli-ftd
       - name: Run attach + ping6 (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -77,9 +77,9 @@ jobs:
           out-dir: out/attach
           artifact-name: openthread_nrf52840_attach
       - name: Run 3-node multi-hop (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
+          VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -94,9 +94,9 @@ jobs:
           out-dir: out/multihop
           artifact-name: openthread_nrf52840_multihop
       - name: Run 3-node SNR split + rejoin (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
+          VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
@@ -111,9 +111,9 @@ jobs:
           out-dir: out/snr-rejoin
           artifact-name: openthread_nrf52840_snr_rejoin
       - name: Run 3-node location move + rejoin (x2 determinism + IEEE 802.15.4)
-        uses: RefractSystems/virtmcu-ci@b363f2185d3a9698abec3fd221cacc6961391178 # v1
+        uses: RefractSystems/virtmcu-ci@637a07f0969ebec210fc3ed1a7daff28dc829898 # v1
         env:
-          VIRTMCU_POLL_TIMEOUT_MS: "1200000"
+          VIRTMCU_POLL_TIMEOUT_MS: "600000"
         with:
           api: ${{ vars.VIRTMCU_API }}
           access-token: ${{ steps.virtmcu.outputs.access-token }}
